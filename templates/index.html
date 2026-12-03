@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarjeta Navideña</title>
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+        body{
+            background: #1a472a;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            padding:20px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .contenedor-tarjeta{
+            background: #fff8f0;
+            border-radius:20px;
+            padding:30px;
+            max-width:700px;
+            text-align:center;
+            box-shadow: 0 8px 25px #0b2816;
+        }
+        h1{
+            color:#9b1c1c;
+            margin-bottom:15px;
+        }
+        .caja-mensaje{
+            margin-bottom:15px;
+        }
+        #mensajeUsuario{
+            width:90%;
+            padding:10px;
+            font-size:18px;
+            border:1px solid #9b1c1c;
+            border-radius:10px;
+        }
+        canvas{
+            border:2px solid #9b1c1c;
+            border-radius:12px;
+            background:#ffffff;
+            margin-bottom:15px;
+        }
+        .contenedor-botones{
+            display:flex;
+            gap:12px;
+            justify-content:center;
+            flex-wrap:wrap;
+        }
+        .boton-regalo{
+            padding:13px 16px;
+            border:none;
+            border-radius:12px;
+            background:#9b1c1c;
+            color:white;
+            font-size:15px;
+            cursor:pointer;
+            box-shadow: 0 4px 10px #601212;
+        }
+        .boton-regalo:hover{
+            background:#c72c2c;
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor-tarjeta">
+        <h1>Feliz Navidad y Próspero Año Nuevo!</h1>
+        <div class="caja-mensaje">
+            <input type="text" id="mensajeUsuario" value="Que esta época esté llena de paz, alegría y mucho amor para ti y tu familia">
+        </div>
+        <canvas id="lienzo" width="600" height="320"></canvas>
+        <div class="contenedor-botones">
+            <button id="botonMusica" class="boton-regalo">🎁 Reproducir Música Navideña</button>
+            <button id="botonNieve" class="boton-regalo">🎁 Pausar Nieve</button>
+            <button id="botonDescargar" class="boton-regalo">🎁 Descargar Tarjeta</button>
+        </div>
+        <audio id="musicaNavidad" loop>
+            <source src="{{ url_for('static', filename='navidad.mp3') }}" type="audio/mpeg">
+        
+    </div>
+
+<script>
+const lienzo = document.getElementById("lienzo");
+const ctx = lienzo.getContext("2d");
+const musica = document.getElementById("musicaNavidad");
+const botonMusica = document.getElementById("botonMusica");
+const botonNieve = document.getElementById("botonNieve");
+const botonDescargar = document.getElementById("botonDescargar");
+let copos = [];
+let tiempo = 0;
+let nieveActiva = true;
+
+botonMusica.addEventListener("click", function(){
+    if(musica.paused){
+        musica.play();
+        botonMusica.textContent = "🎁 Pausar Música";
+    }else{
+        musica.pause();
+        botonMusica.textContent = "🎁 Reproducir Música Navideña";
+    }
+})
+
+botonNieve.addEventListener("click", function(){
+    if(nieveActiva){
+        nieveActiva = false;
+        botonNieve.textContent = "🎁 Reanudar Nieve";
+    }else{
+        nieveActiva = true;
+        botonNieve.textContent = "🎁 Pausar Nieve";
+    }
+})
+
+botonDescargar.addEventListener("click", function(){
+    const enlace = document.createElement('a');
+    enlace.download = "Tarjeta_Navideña.png";
+    enlace.href = lienzo.toDataURL();
+    enlace.click();
+})
+
+// Fondo navideño del canvas + árbol
+function dibujarArbol(){
+    tiempo += 0.08;
+
+    // 🌌 Fondo nocturno navideño
+    let gradienteFondo = ctx.createLinearGradient(0,0,0,320);
+    gradienteFondo.addColorStop(0, "#0c1430");
+    gradienteFondo.addColorStop(1, "#203060");
+    ctx.fillStyle = gradienteFondo;
+    ctx.fillRect(0,0,600,320);
+
+    // ⭐ Estrellas
+    ctx.fillStyle="#ffffff";
+    for(let i=0; i<40; i++){
+        let x = (i*73) % 600;
+        let y = (i*37) % 180;
+        ctx.beginPath();
+        ctx.arc(x,y,1.2,0,Math.PI*2);
+        ctx.fill();
+    }
+
+    // ❄️ Suelo nevado
+    ctx.fillStyle="#f0f4f8";
+    ctx.fillRect(0,280,600,40);
+
+    // Tronco
+    ctx.fillStyle="#5a3014";
+    ctx.fillRect(272,222,56,76);
+
+    let gradiente1 = ctx.createLinearGradient(180,180,420,40);
+    gradiente1.addColorStop(0, "#14662d");
+    gradiente1.addColorStop(1, "#229944");
+    ctx.fillStyle = gradiente1;
+    ctx.beginPath();
+    ctx.moveTo(300,40);
+    ctx.lineTo(180,180);
+    ctx.lineTo(420,180);
+    ctx.fill();
+
+    let gradiente2 = ctx.createLinearGradient(150,240,450,100);
+    gradiente2.addColorStop(0, "#125526");
+    gradiente2.addColorStop(1, "#1b8838");
+    ctx.fillStyle = gradiente2;
+    ctx.beginPath();
+    ctx.moveTo(300,100);
+    ctx.lineTo(150,240);
+    ctx.lineTo(450,240);
+    ctx.fill();
+
+    ctx.fillStyle="#ffd700";
+    ctx.beginPath();
+    ctx.arc(300,35,18,0,Math.PI*2);
+    ctx.fill();
+
+    const esferas = [
+        {x:240, y:160, color:"#c82423"},
+        {x:360, y:150, color:"#204ecf"},
+        {x:210, y:210, color:"#ffd700"},
+        {x:330, y:200, color:"#239b23"},
+        {x:390, y:220, color:"#c82423"}
+    ];
+    for(let esfera of esferas){
+        ctx.fillStyle = esfera.color;
+        ctx.beginPath();
+        ctx.arc(esfera.x, esfera.y,11,0,Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle="#ffffff";
+        ctx.beginPath();
+        ctx.arc(esfera.x-3, esfera.y-3,3,0,Math.PI*2);
+        ctx.fill();
+    }
+
+    const luces = [
+        {x:220, y:130},
+        {x:380, y:120},
+        {x:260, y:190},
+        {x:340, y:180},
+        {x:200, y:230},
+        {x:400, y:230}
+    ];
+    const coloresLuz = ["#ff2222","#ffff22","#22ff22","#2288ff"];
+    for(let i=0; i<luces.length; i++){
+        let brillo = Math.sin(tiempo + i) > 0;
+        ctx.fillStyle = brillo ? coloresLuz[i%4] : "#444444";
+        ctx.beginPath();
+        ctx.arc(luces[i].x, luces[i].y,6,0,Math.PI*2);
+        ctx.fill();
+    }
+}
+
+function crearCopos(){
+    for(let i=0; i<90; i++){
+        copos.push({
+            x: Math.random() * lienzo.width,
+            y: Math.random() * lienzo.height,
+            tamano: Math.random() * 4 + 2,
+            velocidad: Math.random() * 2 + 1
+        })
+    }
+}
+
+function animacion(){
+    ctx.clearRect(0,0,lienzo.width,lienzo.height);
+    dibujarArbol();
+    ctx.fillStyle="#ffffff";
+    for(let copo of copos){
+        ctx.beginPath();
+        ctx.arc(copo.x, copo.y, copo.tamano, 0, Math.PI*2);
+        ctx.fill();
+        if(nieveActiva){
+            copo.y += copo.velocidad;
+            copo.x += Math.random()*0.6 -0.3;
+            if(copo.y > lienzo.height){
+                copo.y = -10;
+                copo.x = Math.random() * lienzo.width;
+            }
+        }
+    }
+    requestAnimationFrame(animacion);
+}
+
+crearCopos();
+animacion();
+</script>
+</body>
+</html>
